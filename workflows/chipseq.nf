@@ -13,6 +13,9 @@ def summary_params = NfcoreSchema.paramsSummaryMap(workflow, params)
 // Validate input parameters
 WorkflowChipseq.initialise(params, log, valid_params)
 
+// If we work with calibrated data, we keep the multi-mapping reads
+if (params.fasta_calibration) {params.keep_multi_map = true}
+
 // Check input path parameters to see if they exist
 def checkPathParamList = [
     params.input, params.multiqc_config,
@@ -108,6 +111,8 @@ include { CUSTOM_DUMPSOFTWAREVERSIONS   } from '../modules/nf-core/modules/custo
 
 include { HOMER_ANNOTATEPEAKS as HOMER_ANNOTATEPEAKS_MACS2     } from '../modules/nf-core/modules/homer/annotatepeaks/main'
 include { HOMER_ANNOTATEPEAKS as HOMER_ANNOTATEPEAKS_CONSENSUS } from '../modules/nf-core/modules/homer/annotatepeaks/main'
+
+include { BAM_CALIB } from '../modules/local/bam_calib.nf'
 
 //
 // SUBWORKFLOW: Consisting entirely of nf-core/modules
@@ -351,22 +356,28 @@ workflow CHIPSEQ {
         ch_spp_correlation_header
     )
 
-    //
-    // MODULE: BedGraph coverage tracks
-    //
-    BEDTOOLS_GENOMECOV (
-        FILTER_BAM_BAMTOOLS.out.bam.join(FILTER_BAM_BAMTOOLS.out.flagstat, by: [0])
-    )
-    ch_versions = ch_versions.mix(BEDTOOLS_GENOMECOV.out.versions.first())
+    if (params.fasta_calibration) {
+        BAM_CALIB(FILTER_BAM_BAMTOOLS.out.bam.view())     
+        ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
+        ch_bigwig = BAM_CALIB.out.bigwig
+    } else {
+        //
+        // MODULE: BedGraph coverage tracks
+        //
+        BEDTOOLS_GENOMECOV (
+            FILTER_BAM_BAMTOOLS.out.bam.join(FILTER_BAM_BAMTOOLS.out.flagstat, by: [0])
+        )
+        ch_versions = ch_versions.mix(BEDTOOLS_GENOMECOV.out.versions.first())
 
-    //
-    // MODULE: BigWig coverage tracks
-    //
-    UCSC_BEDGRAPHTOBIGWIG (
-        BEDTOOLS_GENOMECOV.out.bedgraph,
-        PREPARE_GENOME.out.chrom_sizes
-    )
-    ch_versions = ch_versions.mix(UCSC_BEDGRAPHTOBIGWIG.out.versions.first())
+        //
+        // MODULE: BigWig coverage tracks
+        UCSC_BEDGRAPHTOBIGWIG (
+            BEDTOOLS_GENOMECOV.out.bedgraph,
+            PREPARE_GENOME.out.chrom_sizes
+        )
+        ch_bigwig = UCSC_BEDGRAPHTOBIGWIG.out.bigwig
+        ch_versions = ch_versions.mix(UCSC_BEDGRAPHTOBIGWIG.out.versions.first())
+    }
 
     ch_deeptoolsplotprofile_multiqc = Channel.empty()
     if (!params.skip_plot_profile) {
@@ -374,7 +385,7 @@ workflow CHIPSEQ {
         // MODULE: deepTools matrix generation for plotting
         //
         DEEPTOOLS_COMPUTEMATRIX (
-            UCSC_BEDGRAPHTOBIGWIG.out.bigwig,
+            ch_bigwig,
             PREPARE_GENOME.out.gene_bed
         )
         ch_versions = ch_versions.mix(DEEPTOOLS_COMPUTEMATRIX.out.versions.first())
@@ -658,7 +669,7 @@ workflow CHIPSEQ {
             params.aligner,
             params.narrow_peak ? 'narrowPeak' : 'broadPeak',
             PREPARE_GENOME.out.fasta,
-            UCSC_BEDGRAPHTOBIGWIG.out.bigwig.collect{it[1]}.ifEmpty([]),
+            ch_bigwig.collect{it[1]}.ifEmpty([]),
             ch_macs2_peaks.collect{it[1]}.ifEmpty([]),
             ch_macs2_consensus_bed_lib.collect{it[1]}.ifEmpty([]),
             ch_macs2_consensus_txt_lib.collect{it[1]}.ifEmpty([])

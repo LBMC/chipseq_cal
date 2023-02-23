@@ -4,10 +4,12 @@
 
 include {
     GUNZIP as GUNZIP_FASTA
+    GUNZIP as GUNZIP_FASTA_CALIBRATION
     GUNZIP as GUNZIP_GTF
     GUNZIP as GUNZIP_GFF
     GUNZIP as GUNZIP_GENE_BED
     GUNZIP as GUNZIP_BLACKLIST } from '../../modules/nf-core/modules/gunzip/main'
+
 
 include {
     UNTAR as UNTAR_BWA_INDEX
@@ -21,6 +23,7 @@ include { BWA_INDEX            } from '../../modules/nf-core/modules/bwa/index/m
 include { BOWTIE2_BUILD        } from '../../modules/nf-core/modules/bowtie2/build/main'
 include { CHROMAP_INDEX        } from '../../modules/nf-core/modules/chromap/index/main'
 
+include { MIX_FASTA                } from '../../modules/local/mix_fasta'
 include { GTF2BED                  } from '../../modules/local/gtf2bed'
 include { GENOME_BLACKLIST_REGIONS } from '../../modules/local/genome_blacklist_regions'
 include { STAR_GENOMEGENERATE      } from '../../modules/local/star_genomegenerate'
@@ -37,11 +40,29 @@ workflow PREPARE_GENOME {
     // Uncompress genome fasta file if required
     //
     ch_fasta = Channel.empty()
-    if (params.fasta.endsWith('.gz')) {
-        ch_fasta    = GUNZIP_FASTA ( [ [:], params.fasta ] ).gunzip.map{ it[1] }
-        ch_versions = ch_versions.mix(GUNZIP_FASTA.out.versions)
+    ch_fasta_reference = Channel.empty()
+    ch_fasta_calibration = Channel.empty()
+    if (params.fasta_calibration) {
+        if (params.fasta.endsWith('.gz')) {
+            ch_fasta_reference    = GUNZIP_FASTA ( [ [:], params.fasta ] ).gunzip.map{ it[1] }
+            ch_versions = ch_versions.mix(GUNZIP_FASTA.out.versions)
+        } else {
+            ch_fasta_reference = file(params.fasta)
+        }
+        if (params.fasta_calibration.endsWith('.gz')) {
+            ch_fasta_calibration    = GUNZIP_FASTA_CALIBRATION ( [ [:], params.fasta_calibration ] ).gunzip.map{ it[1] }
+            ch_versions = ch_versions.mix(GUNZIP_FASTA_CALIBRATION.out.versions)
+        } else {
+            ch_fasta_calibration = file(params.fasta_calibration)
+        }
+        ch_fasta = MIX_FASTA(ch_fasta_reference, ch_fasta_calibration).fasta
     } else {
-        ch_fasta = file(params.fasta)
+        if (params.fasta.endsWith('.gz')) {
+            ch_fasta    = GUNZIP_FASTA ( [ [:], params.fasta ] ).gunzip.map{ it[1] }
+            ch_versions = ch_versions.mix(GUNZIP_FASTA.out.versions)
+        } else {
+            ch_fasta = file(params.fasta)
+        }
     }
 
     // Make fasta file available if reference saved or IGV is run
