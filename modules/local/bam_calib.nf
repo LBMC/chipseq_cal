@@ -22,7 +22,7 @@ process BAM_CALIB {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        bam_calib: \$(echo \$(bamcalib --version 2>&1)
+        bam_calib: \$(echo \$(bamcalib --version 2>&1))
     END_VERSIONS
     """
 }

@@ -67,6 +67,8 @@ ch_deseq2_clustering_header = file("$projectDir/assets/multiqc/deseq2_clustering
 */
 
 include { BEDTOOLS_GENOMECOV                  } from '../modules/local/bedtools_genomecov'
+include { BAM_CALIB                           } from '../modules/local/bam_calib.nf'
+include { BIGWIG2BAM                          } from '../modules/local/bigwig2bam.nf'
 include { FRIP_SCORE                          } from '../modules/local/frip_score'
 include { PLOT_MACS2_QC                       } from '../modules/local/plot_macs2_qc'
 include { PLOT_HOMER_ANNOTATEPEAKS            } from '../modules/local/plot_homer_annotatepeaks'
@@ -104,6 +106,7 @@ include { DEEPTOOLS_COMPUTEMATRIX       } from '../modules/nf-core/modules/deept
 include { DEEPTOOLS_PLOTPROFILE         } from '../modules/nf-core/modules/deeptools/plotprofile/main'
 include { DEEPTOOLS_PLOTHEATMAP         } from '../modules/nf-core/modules/deeptools/plotheatmap/main'
 include { DEEPTOOLS_PLOTFINGERPRINT     } from '../modules/nf-core/modules/deeptools/plotfingerprint/main'
+include { SAMTOOLS_INDEX                } from '../modules/nf-core/modules/samtools/index/main'
 include { KHMER_UNIQUEKMERS             } from '../modules/nf-core/modules/khmer/uniquekmers/main'
 include { MACS2_CALLPEAK                } from '../modules/nf-core/modules/macs2/callpeak/main'
 include { SUBREAD_FEATURECOUNTS         } from '../modules/nf-core/modules/subread/featurecounts/main'
@@ -112,7 +115,6 @@ include { CUSTOM_DUMPSOFTWAREVERSIONS   } from '../modules/nf-core/modules/custo
 include { HOMER_ANNOTATEPEAKS as HOMER_ANNOTATEPEAKS_MACS2     } from '../modules/nf-core/modules/homer/annotatepeaks/main'
 include { HOMER_ANNOTATEPEAKS as HOMER_ANNOTATEPEAKS_CONSENSUS } from '../modules/nf-core/modules/homer/annotatepeaks/main'
 
-include { BAM_CALIB } from '../modules/local/bam_calib.nf'
 
 //
 // SUBWORKFLOW: Consisting entirely of nf-core/modules
@@ -360,6 +362,9 @@ workflow CHIPSEQ {
         BAM_CALIB(FILTER_BAM_BAMTOOLS.out.bam.view())     
         ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
         ch_bigwig = BAM_CALIB.out.bigwig
+
+        BIGWIG2BAM(ch_bigwig, PREPARE_GENOME.out.fasta.collect())
+        SAMTOOLS_INDEX(BIGWIG2BAM.out.bam)
     } else {
         //
         // MODULE: BedGraph coverage tracks
@@ -411,12 +416,20 @@ workflow CHIPSEQ {
     //
     // Create channels: [ meta, [ ip_bam, control_bam ] [ ip_bai, control_bai ] ]
     //
-    FILTER_BAM_BAMTOOLS
-        .out
-        .bam
-        .join(FILTER_BAM_BAMTOOLS.out.bai, by: [0])
-        .set { ch_genome_bam_bai }
-    
+    if (params.fasta_calibration) {
+        BIGWIG2BAM
+            .out
+            .bam
+            .join(SAMTOOLS_INDEX.out.bai, by: [0])
+            .set { ch_genome_bam_bai }
+    } else {
+        FILTER_BAM_BAMTOOLS
+            .out
+            .bam
+            .join(FILTER_BAM_BAMTOOLS.out.bai, by: [0])
+            .set { ch_genome_bam_bai }
+        
+    }
     ch_genome_bam_bai
         .combine(ch_genome_bam_bai)
         .map { 
