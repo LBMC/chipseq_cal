@@ -2,22 +2,26 @@
  * normalize bam file
  */
 process BAM_CALIB {
-    tag "$ip_bam.simpleName"
+    tag "$meta_ref.id"
     label 'process_single'
 
-    container "lbmc/bamcalib:0.1.1"
+    container "lbmc/bamcalib:0.1.2"
 
     input:
-    tuple val(meta_ref), path(ip_bam)
-    /* tuple val(meta_cal), path(wce_bam) */
+    tuple val(meta_ref), path(ip_bam), val(meta_cal), path(wce_bam)
 
     output:
-    tuple val(meta_ref), path("*.bigwig"), emit: bigwig 
+    tuple val(meta_ref), path("*_ip.bigwig"), emit: bigwig_ip
+    tuple val(meta_cal), path("*_wce.bigwig"), emit: bigwig_wce
     path "versions.yml"           , emit: versions
 
     script:
     """
-    bamcalib -i ${ip_bam} -w ${ip_bam} -o ${ip_bam.simpleName}.bigwig
+    bamcalib \
+        -i ${ip_bam} \
+        -w ${wce_bam} \
+        --bigwig-ip ${ip_bam.simpleName}_ip.bigwig \
+        --bigwig-wce ${wce_bam.simpleName}_wce.bigwig
 
 
     cat <<-END_VERSIONS > versions.yml

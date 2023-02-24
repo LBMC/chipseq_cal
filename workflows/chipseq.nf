@@ -359,9 +359,16 @@ workflow CHIPSEQ {
     )
 
     if (params.fasta_calibration) {
-        BAM_CALIB(FILTER_BAM_BAMTOOLS.out.bam.view())     
+
+        ch_bam_combied = FILTER_BAM_BAMTOOLS.out.bam
+        .combine(FILTER_BAM_BAMTOOLS.out.bam)
+        .map { 
+            meta1, bam1, meta2, bam2 ->
+                meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
+        }
+        BAM_CALIB(ch_bam_combied)     
         ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
-        ch_bigwig = BAM_CALIB.out.bigwig
+        ch_bigwig = BAM_CALIB.out.bigwig_ip.mix(BAM_CALIB.out.bigwig_wce)
 
         BIGWIG2BAM(ch_bigwig, PREPARE_GENOME.out.fasta.collect())
         SAMTOOLS_INDEX(BIGWIG2BAM.out.bam)
