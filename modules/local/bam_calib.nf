@@ -17,6 +17,7 @@ process BAM_CALIB {
 
     script:
     """
+
     bamcalib \
         -i ${ip_bam} \
         -w ${wce_bam} \

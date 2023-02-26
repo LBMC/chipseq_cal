@@ -107,6 +107,7 @@ include { DEEPTOOLS_PLOTPROFILE         } from '../modules/nf-core/modules/deept
 include { DEEPTOOLS_PLOTHEATMAP         } from '../modules/nf-core/modules/deeptools/plotheatmap/main'
 include { DEEPTOOLS_PLOTFINGERPRINT     } from '../modules/nf-core/modules/deeptools/plotfingerprint/main'
 include { SAMTOOLS_INDEX                } from '../modules/nf-core/modules/samtools/index/main'
+include { SAMTOOLS_SORT                } from '../modules/nf-core/modules/samtools/sort/main'
 include { KHMER_UNIQUEKMERS             } from '../modules/nf-core/modules/khmer/uniquekmers/main'
 include { MACS2_CALLPEAK                } from '../modules/nf-core/modules/macs2/callpeak/main'
 include { SUBREAD_FEATURECOUNTS         } from '../modules/nf-core/modules/subread/featurecounts/main'
@@ -368,10 +369,13 @@ workflow CHIPSEQ {
         }
         BAM_CALIB(ch_bam_combied)     
         ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
-        ch_bigwig = BAM_CALIB.out.bigwig_ip.mix(BAM_CALIB.out.bigwig_wce)
+        ch_bigwig = BAM_CALIB.out.bigwig_ip
 
-        BIGWIG2BAM(ch_bigwig, PREPARE_GENOME.out.fasta.collect())
-        SAMTOOLS_INDEX(BIGWIG2BAM.out.bam)
+        BIGWIG2BAM(
+            BAM_CALIB.out.bigwig_ip.mix(BAM_CALIB.out.bigwig_wce),
+            PREPARE_GENOME.out.fasta.collect()
+        )
+        SAMTOOLS_INDEX(BIGWIG2BAM.out.bam.unique{it[0]})
     } else {
         //
         // MODULE: BedGraph coverage tracks
@@ -427,6 +431,7 @@ workflow CHIPSEQ {
         BIGWIG2BAM
             .out
             .bam
+            .unique{it[0]}
             .join(SAMTOOLS_INDEX.out.bai, by: [0])
             .set { ch_genome_bam_bai }
     } else {

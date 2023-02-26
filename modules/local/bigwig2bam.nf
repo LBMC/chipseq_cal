@@ -5,7 +5,7 @@ process BIGWIG2BAM {
     tag "$bigwig.simpleName"
     label 'process_single'
 
-    container "lbmc/bigwig2bam:0.1.0"
+    container "lbmc/bigwig2bam:0.1.1"
 
     input:
     tuple val(meta), path(bigwig)
@@ -17,9 +17,13 @@ process BIGWIG2BAM {
     path "versions.yml"           , emit: versions
 
     script:
+    meta.single_end = true
     """
-    bigwig2bam --bigwig ${bigwig} --fasta ${fasta} --bam ${bigwig.simpleName}.bam
 
+    bigwig2bam \
+        --bigwig ${bigwig} \
+        --fasta ${fasta} \
+        --output-bam ${bigwig.simpleName}.bam
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
