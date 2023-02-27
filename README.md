@@ -10,7 +10,32 @@
 
 [![Get help on Slack](http://img.shields.io/badge/slack-nf--core%20%23chipseq-4A154B?labelColor=000000&logo=slack)](https://nfcore.slack.com/channels/chipseq)[![Follow on Twitter](http://img.shields.io/badge/twitter-%40nf__core-1DA1F2?labelColor=000000&logo=twitter)](https://twitter.com/nf_core)[![Watch on YouTube](http://img.shields.io/badge/youtube-nf--core-FF0000?labelColor=000000&logo=youtube)](https://www.youtube.com/c/nf-core)
 
-## Introduction
+## Modifications
+
+This repository is a fork of the [**nfcore/chipseq**](https://nf-co.re/chipseq?q=chipseq) pipeline that bring the following modifications:
+
+- addition of a `--fasta_calibration` parameter
+- addition of a `MIX_FASTA` process
+- addition of a [`BAM_CALIB` process](https://gitbio.ens-lyon.fr/LBMC/Bernard/bamcalib)
+- addition of a [`BIGWIG2BAM` process](https://gitbio.ens-lyon.fr/LBMC/Bernard/bigwig2bam)
+
+If a calibration genome is passed as argument (`--fasta_calibration`) along a reference genome (`--fasta`) the following steps will differ from the [**nfcore/chipseq**](https://nf-co.re/chipseq?q=chipseq).
+
+### Genome preparation
+
+The subworkflow `prepare_genome.nf` was modified to run `GUNZIP_FASTA` on both the `--fasta` and `--fasta_calibration` files and merge the two fasta file with the `MIX_FASTA` process.
+
+### bigwig generation
+
+The workflow `chipseq.nf` was modified to run `BAM_CALIB` on the IP bam file and their corresponding INPUT bam file to generate calibrated IP and INPUT bigwig file, instead of using `BEDTOOLS_GENOMECOV`.
+
+### bam processing
+
+The workflow `chipseq.nf` was modified to run `BIGWIG2BAM` to generate synthetic bam files from the output of `BAM_CALIB`. These synthetic bam are single-end and replace the output of the mapping step in the next parts of the pipeline.
+The `BIGWIG2BAM` output are indexed with a `SAMTOOLS_INDEX` process.
+
+
+### Introduction
 
 **nfcore/chipseq** is a bioinformatics analysis pipeline used for Chromatin ImmunopreciPitation sequencing (ChIP-seq) data.
 
