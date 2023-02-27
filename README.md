@@ -34,6 +34,10 @@ The workflow `chipseq.nf` was modified to run `BAM_CALIB` on the IP bam file and
 The workflow `chipseq.nf` was modified to run `BIGWIG2BAM` to generate synthetic bam files from the output of `BAM_CALIB`. These synthetic bam are single-end and replace the output of the mapping step in the next parts of the pipeline.
 The `BIGWIG2BAM` output are indexed with a `SAMTOOLS_INDEX` process.
 
+### Configuration
+
+The `nextflow.config` file was modified to add a `'--nomodel --extsize 147'` argument for the process `MACS2_CALLPEAK`
+
 
 ## Introduction
 
