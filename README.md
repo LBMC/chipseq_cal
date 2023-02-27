@@ -38,6 +38,38 @@ The `BIGWIG2BAM` output are indexed with a `SAMTOOLS_INDEX` process.
 
 The `nextflow.config` file was modified to add a `'--nomodel --extsize 147'` argument for the process `MACS2_CALLPEAK`
 
+## Usage at the PSMN
+
+To use this pipeline on the PSMN, run the following command in your `/scratch` directory:
+
+```sh
+mkdir -p chipseq/data && cd chipseq
+git clone https://github.com/l-modolo/nf-core-configs configs
+git clone https://github.com/l-modolo/chipseq workflow
+mv workflow/psmn.nextflow.config workflow/nextflow.config
+```
+
+Put yout data in the `data` folder.
+
+If your pipeline is new on the psmn, you can run the following script to download all the necessary containers
+
+```sh
+/Xnfs/abc/nextflow_bin/pull_ch_images.sh
+```
+
+You can launch the pipeline with a command line the following:
+
+```sh
+nextflow run workflow -profile psmn -resume \
+  --input data/resubsamp/sample.csv \
+  --fasta "data/GCA_000002945.2_TEL2RFL.fasta" \
+  --fasta_calibration "data/Saccharomyces_cerevisiae.R64-1-1.dna_sm.toplevel.fa" \
+  --gff "data/Schizosaccharomyces_pombe.ASM294v2.51.gff" \
+  --outdir results_calib/ \
+  --read_length 150 \
+  --macs_gsize 12500000
+```
+>>>>>>> master
 
 ## Introduction
 
