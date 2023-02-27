@@ -35,7 +35,7 @@ The workflow `chipseq.nf` was modified to run `BIGWIG2BAM` to generate synthetic
 The `BIGWIG2BAM` output are indexed with a `SAMTOOLS_INDEX` process.
 
 
-### Introduction
+## Introduction
 
 **nfcore/chipseq** is a bioinformatics analysis pipeline used for Chromatin ImmunopreciPitation sequencing (ChIP-seq) data.
 
