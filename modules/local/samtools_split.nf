@@ -9,7 +9,6 @@ process SAMTOOLS_SPLIT {
 
     input:
     tuple val(meta), path(bam)
-    val split
 
     output:
     tuple val(meta_F), path("*_F.bam"), emit: bam_F
@@ -26,6 +25,10 @@ process SAMTOOLS_SPLIT {
     meta_F.id = "${meta.id}_F"
     def meta_R = meta
     meta_R.id = "${meta.id}_R"
+    if meta.control != "" {
+        meta_F.control = "${meta_F.control}_F"
+        meta_R$control = "${meta_R.control}_R"
+    }
 
     """
     samtools view -F 0x10 ${bam} -bh -o ${bam.simpleName}_F.bam
