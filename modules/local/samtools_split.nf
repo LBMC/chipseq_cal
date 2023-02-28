@@ -25,7 +25,7 @@ process SAMTOOLS_SPLIT {
     meta_F.id = "${meta.id}_F"
     def meta_R = meta
     meta_R.id = "${meta.id}_R"
-    if meta.control != "" {
+    if (meta.control != "") {
         meta_F.control = "${meta_F.control}_F"
         meta_R$control = "${meta_R.control}_R"
     }
