@@ -67,8 +67,8 @@ ch_deseq2_clustering_header = file("$projectDir/assets/multiqc/deseq2_clustering
 */
 
 include { BEDTOOLS_GENOMECOV                  } from '../modules/local/bedtools_genomecov'
-include { BAM_CALIB                           } from '../modules/local/bam_calib.nf'
-include { BIGWIG2BAM                          } from '../modules/local/bigwig2bam.nf'
+include { BAM_CALIB                           } from '../modules/local/bam_calib'
+include { BIGWIG2BAM                          } from '../modules/local/bigwig2bam'
 include { FRIP_SCORE                          } from '../modules/local/frip_score'
 include { PLOT_MACS2_QC                       } from '../modules/local/plot_macs2_qc'
 include { PLOT_HOMER_ANNOTATEPEAKS            } from '../modules/local/plot_homer_annotatepeaks'
@@ -107,7 +107,6 @@ include { DEEPTOOLS_PLOTPROFILE         } from '../modules/nf-core/modules/deept
 include { DEEPTOOLS_PLOTHEATMAP         } from '../modules/nf-core/modules/deeptools/plotheatmap/main'
 include { DEEPTOOLS_PLOTFINGERPRINT     } from '../modules/nf-core/modules/deeptools/plotfingerprint/main'
 include { SAMTOOLS_INDEX                } from '../modules/nf-core/modules/samtools/index/main'
-include { SAMTOOLS_SORT                } from '../modules/nf-core/modules/samtools/sort/main'
 include { KHMER_UNIQUEKMERS             } from '../modules/nf-core/modules/khmer/uniquekmers/main'
 include { MACS2_CALLPEAK                } from '../modules/nf-core/modules/macs2/callpeak/main'
 include { SUBREAD_FEATURECOUNTS         } from '../modules/nf-core/modules/subread/featurecounts/main'
