@@ -46,8 +46,8 @@ process FASTP_DEFAULT {
 
   output:
     tuple val(meta), path("*_trim.fastq.gz"), emit: reads
-    tuple val(meta), path("${prefix}.html"), emit: html
-    tuple val(meta), path("${prefix}_fastp.json"), emit: report
+    tuple val(meta), path("*.html"), emit: html
+    tuple val(meta), path("*.json"), emit: report
     path "versions.yml"           , emit: versions
 
   script:
@@ -105,8 +105,8 @@ process FASTP_ACCEL_1SPLUS {
 
   output:
     tuple val(meta), path("*_trim.fastq.gz"), emit: reads 
-    tuple val(meta), path("${prefix}.html"), emit: html
-    tuple val(meta), path("${prefix}_fastp.json"), emit: report
+    tuple val(meta), path("*.html"), emit: html
+    tuple val(meta), path("*.json"), emit: report
     path "versions.yml"           , emit: versions
 
   script:
