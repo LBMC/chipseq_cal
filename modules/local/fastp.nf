@@ -65,7 +65,7 @@ process FASTP_DEFAULT {
     --out2 ${prefix}_R2_trim.fastq.gz \
     --html ${prefix}.html \
     --json ${prefix}_fastp.json \
-    --report_title ${prefix}
+    --report_title ${prefix} 2>&1 > report.txt
 
   cat <<-END_VERSIONS > versions.yml
     "${task.process}":
@@ -83,7 +83,7 @@ process FASTP_DEFAULT {
     --out1 ${prefix}_trim.fastq.gz \
     --html ${prefix}.html \
     --json ${prefix}_fastp.json \
-    --report_title ${prefix}
+    --report_title ${prefix} 2>&1 > report.txt
 
   cat <<-END_VERSIONS > versions.yml
     "${task.process}":
@@ -135,7 +135,7 @@ process FASTP_ACCEL_1SPLUS {
       --out2 ${prefix}_R2_trim.fastq.gz \
       --html ${prefix}.html \
       --json ${prefix}_fastp.json \
-      --report_title ${prefix}
+      --report_title ${prefix} 2>&1 > report.txt
 
   cat <<-END_VERSIONS > versions.yml
     "${task.process}":
@@ -162,7 +162,7 @@ process FASTP_ACCEL_1SPLUS {
       --out1 ${prefix}_trim.fastq.gz \
       --html ${prefix}.html \
       --json ${prefix}_fastp.json \
-      --report_title ${prefix}
+      --report_title ${prefix} 2>&1 > report.txt
       
   cat <<-END_VERSIONS > versions.yml
     "${task.process}":
