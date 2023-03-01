@@ -21,9 +21,9 @@ process SAMTOOLS_SPLIT {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def meta_F = meta
+    meta_F = meta
     meta_F.id = "${meta.id}_F"
-    def meta_R = meta
+    meta_R = meta
     meta_R.id = "${meta.id}_R"
     if (meta.control != "") {
         meta_F.control = "${meta_F.control}_F"
