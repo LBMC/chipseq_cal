@@ -68,8 +68,8 @@ process FASTP_DEFAULT {
     --report_title ${prefix} 2>&1 > report.txt
 
   cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        fastp: \$(fastp --version 2>&1 | sed -e "s/fastp //g")
+  "${task.process}":
+		fastp: \$(fastp --version 2>&1 | sed -e "s/fastp //g")
   END_VERSIONS
   """
   else
@@ -86,8 +86,8 @@ process FASTP_DEFAULT {
     --report_title ${prefix} 2>&1 > report.txt
 
   cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        fastp: \$(fastp --version 2>&1 | sed -e "s/fastp //g")
+  "${task.process}":
+		fastp: \$(fastp --version 2>&1 | sed -e "s/fastp //g")
   END_VERSIONS
   """
 }
@@ -136,10 +136,9 @@ process FASTP_ACCEL_1SPLUS {
       --html ${prefix}.html \
       --json ${prefix}_fastp.json \
       --report_title ${prefix} 2>&1 > report.txt
-
   cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        fastp: \$(fastp --version 2>&1 | sed -e "s/fastp //g")
+  "${task.process}":
+		fastp: \$(fastp --version 2>&1 | sed -e "s/fastp //g")
   END_VERSIONS
   """
   else
@@ -165,8 +164,8 @@ process FASTP_ACCEL_1SPLUS {
       --report_title ${prefix} 2>&1 > report.txt
       
   cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        fastp: \$(fastp --version 2>&1 | sed -e "s/fastp //g")
+  "${task.process}":
+		fastp: \$(fastp --version 2>&1 | sed -e "s/fastp //g")
   END_VERSIONS
   """
 }
