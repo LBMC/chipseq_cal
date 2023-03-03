@@ -29,7 +29,7 @@ workflow FASTQC_TRIMGALORE {
     if (!skip_trimming) {
         FASTP ( reads ).reads.set { trim_reads }
         trim_html   = FASTP.out.html
-        trim_log    = FASTP.out.html
+        trim_log    = FASTP.out.report
         ch_versions = ch_versions.mix(FASTP.out.versions.first())
     }
 
