@@ -31,8 +31,60 @@ process SAMTOOLS_SPLIT {
     }
 
     """
-    samtools view -F 0x10 ${bam} -bh -o ${bam.simpleName}_F.bam
-    samtools view -f 0x10 ${bam} -bh -o ${bam.simpleName}_R.bam
+    # code from https://josephcckuo.wordpress.com/2016/11/18/splitting-reads-in-a-bam-file-by-strands/ 
+    # Forward strand.
+    #
+    # 1. alignments of the second in pair if they map to the forward strand
+    # 2. alignments of the first in pair if they map to the reverse strand
+    #
+    # 0x1 - paired
+    # 0x2 - properly paired
+    # 0x20 - partner on reverse strand
+    # 0x40 - read one
+    # FLAGs 0x1 + 0x2 + 0x20 + 0x40 = 0x63 = 99 in decimal
+    samtools view -bh -f 99 ${bam} > ${bam.simpleName}_F1.bam
+    samtools index ${bam.simpleName}_F1.bam
+    # 0x1 - paired
+    # 0x2 - properly paired
+    # 0x10 - on reverse strand
+    # 0x80 - read two
+    # FLAGs 0x1 + 0x2 + 0x10 + 0x80 = 0x93 = 147 in decimal
+    samtools view -bh -f 147 ${bam} > ${bam.simpleName}_F2.bam
+    samtools index ${bam.simpleName}_F2.bam
+
+    #
+    # Combine alignments that originate on the forward strand.
+    #
+    samtools merge -f ${bam.simpleName}_F.bam ${bam.simpleName}_F1.bam ${bam.simpleName}_F2.bam
+    samtools index ${bam.simpleName}_F.bam
+
+    # Reverse strand
+    #
+    # 1. alignments of the second in pair if they map to the reverse strand
+    # 2. alignments of the first in pair if they map to the forward strand
+    #
+
+    # 0x1 - paired
+    # 0x2 - properly paired
+    # 0x10 - reverse strand
+    # 0x40 - read one
+    # FLAGs 0x1 + 0x2 + 0x10 + 0x40 = 0x53 = 83 in decimal
+    samtools view -bh -f 83 ${bam} > ${bam.simpleName}_R1.bam
+    samtools index ${bam.simpleName}_R1.bam
+    # 0x1 - paired
+    # 0x2 - properly paired
+    # 0x30 - partner on reverse strand
+    # 0x80 - read two
+    # FLAGs 0x1 + 0x2 + 0x20 + 0x80 = 0xA3 = 163 in decimal
+    samtools view -bh -f 163 ${bam} > ${bam.simpleName}_R2.bam
+    samtools index ${bam.simpleName}_R2.bam
+
+    #
+    # Combine alignments that originate on the reverse strand.
+    #
+    samtools merge -f ${bam.simpleName}_R.bam ${bam.simpleName}_R2.bam ${bam.simpleName}_R2.bam
+    samtools index ${bam.simpleName}_R.bam
+
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
