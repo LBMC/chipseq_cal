@@ -22,12 +22,12 @@ process SAMTOOLS_SPLIT {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     meta_F = meta
-    meta_F.id = "${meta.id}_F"
+    meta_F.id = "${meta.id.split('_')[0..-2].join('_')}F_${meta.id.split('_')[2]}"
     meta_R = meta
-    meta_R.id = "${meta.id}_R"
+    meta_R.id = "${meta.id.split('_')[0..-2].join('_')}R_${meta.id.split('_')[2]}"
     if (meta.control != "") {
-        meta_F.control = "${meta_F.control}_F"
-        meta_R$control = "${meta_R.control}_R"
+        meta_F.control = "${meta.control.split('_')[0..-2].join('_')}F_${meta.control.split('_')[2]}"
+        meta_R.control = "${meta.control.split('_')[0..-2].join('_')}R_${meta.control.split('_')[2]}"
     }
 
     """
