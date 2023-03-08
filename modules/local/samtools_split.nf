@@ -82,7 +82,7 @@ process SAMTOOLS_SPLIT {
     #
     # Combine alignments that originate on the reverse strand.
     #
-    samtools merge -f ${bam.simpleName}_R.bam ${bam.simpleName}_R2.bam ${bam.simpleName}_R2.bam
+    samtools merge -f ${bam.simpleName}_R.bam ${bam.simpleName}_R1.bam ${bam.simpleName}_R2.bam
     samtools index ${bam.simpleName}_R.bam
 
 
