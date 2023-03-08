@@ -21,8 +21,9 @@ process SAMTOOLS_SPLIT {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    meta_id_start = meta.id.split('_')[0..1].join('_')
-    meta_id_end = meta.id.split('_')[2..].join('_')
+    meta_id = meta.id.split('_')
+    meta_id_start = meta_id[0..1].join('_')
+    meta_id_end = meta_id[2..meta_id.size()-1].join('_')
     meta_F = meta
     meta_F.id = "${meta_id_start}F_${meta_id_end}"
     meta_R = meta
