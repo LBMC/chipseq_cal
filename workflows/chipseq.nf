@@ -276,7 +276,6 @@ workflow CHIPSEQ {
     // MODULE: Merge resequenced BAM files
     //
     ch_genome_bam
-        .view()
         .map {
             meta, bam ->
                 def meta_clone = meta.clone()
@@ -289,7 +288,6 @@ workflow CHIPSEQ {
             it ->
                 [ it[0], it[1].flatten() ] 
         }
-        .view()
         .set { ch_sort_bam }
 
     PICARD_MERGESAMFILES (
@@ -365,7 +363,8 @@ workflow CHIPSEQ {
         
         SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
 
-        ch_bam_combied = SAMTOOLS_SPLIT.out.bam_R.mix(SAMTOOLS_SPLIT.out.bam_F)
+        ch_bam_combied = SAMTOOLS_SPLIT.out.bam_R
+            .mix(SAMTOOLS_SPLIT.out.bam_F)
             .combine(
                 SAMTOOLS_SPLIT.out.bam_R.mix(SAMTOOLS_SPLIT.out.bam_F)
             )
