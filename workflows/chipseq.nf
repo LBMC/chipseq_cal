@@ -362,17 +362,7 @@ workflow CHIPSEQ {
     if (params.fasta_calibration) {
         
         SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
-
-        ch_bam_combied = SAMTOOLS_SPLIT.out.bam_R
-            .mix(SAMTOOLS_SPLIT.out.bam_F)
-            .combine(
-                SAMTOOLS_SPLIT.out.bam_R.mix(SAMTOOLS_SPLIT.out.bam_F)
-            )
-            .map { 
-                meta1, bam1, meta2, bam2 ->
-                    meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
-            }
-        BAM_CALIB(ch_bam_combied)     
+        BAM_CALIB(SAMTOOLS_SPLIT.out.bam)     
         ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
         ch_bigwig = BAM_CALIB.out.bigwig_ip
 
