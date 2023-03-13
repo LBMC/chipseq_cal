@@ -41,7 +41,7 @@ process SAMTOOLS_SPLIT_F {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(['id':"${meta.id}_F", 'single_end' : meta.single_end , 'antibody': "${meta.antibody}", 'control': "${control}"]), path("*_F.bam"), emit: bam
+    tuple val(meta), path("*_F.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
@@ -50,12 +50,10 @@ process SAMTOOLS_SPLIT_F {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    meta.id = meta.id + "_F"
     if (meta.control != "") {
-        control = "${meta.control}_F"
-    } else {
-        control = ""
+        meta.control += "_F"
     }
-
     """
     # code from https://josephcckuo.wordpress.com/2016/11/18/splitting-reads-in-a-bam-file-by-strands/
     # Forward strand.
@@ -104,7 +102,7 @@ process SAMTOOLS_SPLIT_R {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(['id':"${meta.id}_R", 'single_end' : meta.single_end , 'antibody': "${meta.antibody}", 'control': "${control}"]), path("*_R.bam"), emit: bam
+    tuple val(meta), path("*_R.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
@@ -113,10 +111,9 @@ process SAMTOOLS_SPLIT_R {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    meta.id = meta.id + "_R"
     if (meta.control != "") {
-        control = "${meta.control}_R"
-    } else {
-        control = ""
+        meta.control += "_R"
     }
 
     """
