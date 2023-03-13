@@ -67,6 +67,7 @@ ch_deseq2_clustering_header = file("$projectDir/assets/multiqc/deseq2_clustering
 */
 
 include { BEDTOOLS_GENOMECOV                  } from '../modules/local/bedtools_genomecov'
+include { SAMTOOLS_SPLIT                      } from '../modules/local/samtools_split'
 include { BAM_CALIB                           } from '../modules/local/bam_calib'
 include { BIGWIG2BAM                          } from '../modules/local/bigwig2bam'
 include { FRIP_SCORE                          } from '../modules/local/frip_score'
@@ -86,6 +87,7 @@ include { MULTIQC_CUSTOM_PEAKS                } from '../modules/local/multiqc_c
 include { INPUT_CHECK         } from '../subworkflows/local/input_check'
 include { PREPARE_GENOME      } from '../subworkflows/local/prepare_genome'
 include { FILTER_BAM_BAMTOOLS } from '../subworkflows/local/filter_bam_bamtools'
+include { FASTQC_TRIMGALORE   } from '../subworkflows/local/fastqc_fastp'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -120,7 +122,6 @@ include { HOMER_ANNOTATEPEAKS as HOMER_ANNOTATEPEAKS_CONSENSUS } from '../module
 // SUBWORKFLOW: Consisting entirely of nf-core/modules
 //
 
-include { FASTQC_TRIMGALORE      } from '../subworkflows/nf-core/fastqc_trimgalore'
 include { ALIGN_BWA_MEM          } from '../subworkflows/nf-core/align_bwa_mem'
 include { ALIGN_BOWTIE2          } from '../subworkflows/nf-core/align_bowtie2'
 include { ALIGN_CHROMAP          } from '../subworkflows/nf-core/align_chromap'
@@ -359,8 +360,10 @@ workflow CHIPSEQ {
     )
 
     if (params.fasta_calibration) {
+        
+        SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
 
-        ch_bam_combied = FILTER_BAM_BAMTOOLS.out.bam
+        ch_bam_combied = SAMTOOLS_SPLIT.out.bam_R.mix(SAMTOOLS_SPLIT.out.bam_F)
         .combine(FILTER_BAM_BAMTOOLS.out.bam)
         .map { 
             meta1, bam1, meta2, bam2 ->
