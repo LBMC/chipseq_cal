@@ -9,7 +9,7 @@ workflow SAMTOOLS_SPLIT {
         .mix(SAMTOOLS_SPLIT_R.out.bam)
         .set{ split_bam }
 
-    split_bam
+    split_bam.view()
         .combine(
             split_bam
         )
@@ -41,7 +41,7 @@ process SAMTOOLS_SPLIT_F {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(meta_F), path("*_F.bam"), emit: bam
+    tuple val(['id':"${meta.id}_F", 'single_end' : meta.single_end , 'antibody': "${meta.antibody}", 'control': "${control}"]), path("*_F.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
@@ -50,10 +50,10 @@ process SAMTOOLS_SPLIT_F {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    meta_F = meta
-    meta_F.id = "${meta_F.id}_F"
-    if (meta_F.control != "") {
-        meta_F.control = "${meta_F.id}_F"
+    if (meta.control != "") {
+        control = "${meta.control}_F"
+    } else {
+        control = ""
     }
 
     """
@@ -104,7 +104,7 @@ process SAMTOOLS_SPLIT_R {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(meta_R), path("*_R.bam"), emit: bam
+    tuple val(['id':"${meta.id}_R", 'single_end' : meta.single_end , 'antibody': "${meta.antibody}", 'control': "${control}"]), path("*_R.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
@@ -113,10 +113,10 @@ process SAMTOOLS_SPLIT_R {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    meta_R = meta
-    meta_R.id = "${meta_R.id}_R"
-    if (meta_R.control != "") {
-        meta_R.control = "${meta_R.id}_R"
+    if (meta.control != "") {
+        control = "${meta.control}_R"
+    } else {
+        control = ""
     }
 
     """
