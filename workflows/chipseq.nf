@@ -67,9 +67,8 @@ ch_deseq2_clustering_header = file("$projectDir/assets/multiqc/deseq2_clustering
 */
 
 include { BEDTOOLS_GENOMECOV                  } from '../modules/local/bedtools_genomecov'
-include { SAMTOOLS_SPLIT                      } from '../modules/local/samtools_split'
-include { BAM_CALIB                           } from '../modules/local/bam_calib'
-include { BIGWIG2BAM                          } from '../modules/local/bigwig2bam'
+include { BAM_CALIB                           } from '../modules/local/bam_calib.nf'
+include { BIGWIG2BAM                          } from '../modules/local/bigwig2bam.nf'
 include { FRIP_SCORE                          } from '../modules/local/frip_score'
 include { PLOT_MACS2_QC                       } from '../modules/local/plot_macs2_qc'
 include { PLOT_HOMER_ANNOTATEPEAKS            } from '../modules/local/plot_homer_annotatepeaks'
@@ -360,10 +359,7 @@ workflow CHIPSEQ {
     )
 
     if (params.fasta_calibration) {
-        
-        SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
-
-        ch_bam_combied = SAMTOOLS_SPLIT.out.bam_R.mix(SAMTOOLS_SPLIT.out.bam_F)
+        ch_bam_combied = FILTER_BAM_BAMTOOLS.out.bam
         .combine(FILTER_BAM_BAMTOOLS.out.bam)
         .map { 
             meta1, bam1, meta2, bam2 ->
