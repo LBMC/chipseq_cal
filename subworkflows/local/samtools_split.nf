@@ -6,7 +6,19 @@ workflow SAMTOOLS_SPLIT {
     SAMTOOLS_SPLIT_F(bam)
     SAMTOOLS_SPLIT_R(bam)
     SAMTOOLS_SPLIT_F.out.bam
-        .mix(SAMTOOLS_SPLIT_R.out.bam)
+        .map { it ->
+            def meta = it[0]
+            meta.strand = "F"
+            [meta, it[1]]
+        }
+        .mix(
+            SAMTOOLS_SPLIT_R.out.bam
+            .map { it -> 
+                def meta = it[0]
+                meta.strand = "R"
+                [meta, it[1]]
+            }
+        )
         .set{ split_bam }
 
     split_bam.view()
@@ -15,8 +27,9 @@ workflow SAMTOOLS_SPLIT {
         )
         .map { 
             meta1, bam1, meta2, bam2 ->
-                meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
+                meta1.control == meta2.id && meta1.strand == meta2.strand ? [ meta1,  bam1,  meta2, bam2 ] : null
         }
+        .view()
         .set{ dedup_bam }
 
     SAMTOOLS_SPLIT_F.out.versions
@@ -24,7 +37,7 @@ workflow SAMTOOLS_SPLIT {
         .set{ versions }
 
     emit:
-    bam = dedup_bam 
+    bam = dedup_bam
     versions
 }
 
@@ -50,10 +63,6 @@ process SAMTOOLS_SPLIT_F {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    meta.id = meta.id + "_F"
-    if (meta.control != "") {
-        meta.control += "_F"
-    }
     """
     # code from https://josephcckuo.wordpress.com/2016/11/18/splitting-reads-in-a-bam-file-by-strands/
     # Forward strand.
@@ -111,11 +120,6 @@ process SAMTOOLS_SPLIT_R {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    meta.id = meta.id + "_R"
-    if (meta.control != "") {
-        meta.control += "_R"
-    }
-
     """
     # Reverse strand
     #
