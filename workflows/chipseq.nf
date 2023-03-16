@@ -362,6 +362,13 @@ workflow CHIPSEQ {
     if (params.fasta_calibration) {
         
         SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
+        SAMTOOLS_SPLIT.out.bam
+            .map{
+                    it -> {
+                            it[0].id += "_" + it[0].strand
+                            return it
+                        }
+                }
         BAM_CALIB(SAMTOOLS_SPLIT.out.bam)     
         ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
         ch_bigwig = BAM_CALIB.out.bigwig_ip
