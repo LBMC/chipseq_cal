@@ -21,7 +21,7 @@ workflow SAMTOOLS_SPLIT {
         )
         .set{ split_bam }
 
-    split_bam.view()
+    split_bam
         .combine(
             split_bam
         )
