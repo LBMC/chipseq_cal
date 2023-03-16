@@ -362,7 +362,6 @@ workflow CHIPSEQ {
     if (params.fasta_calibration) {
         
         SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
-
         ch_bam_combied = SAMTOOLS_SPLIT.out.bam_R.mix(SAMTOOLS_SPLIT.out.bam_F)
         .combine(FILTER_BAM_BAMTOOLS.out.bam)
         .map { 
@@ -377,7 +376,7 @@ workflow CHIPSEQ {
             BAM_CALIB.out.bigwig_ip.mix(BAM_CALIB.out.bigwig_wce),
             PREPARE_GENOME.out.fasta.collect()
         )
-        SAMTOOLS_INDEX(BIGWIG2BAM.out.bam.unique{it[0]})
+        SAMTOOLS_INDEX(BIGWIG2BAM.out.bam.unique{it[0].id})
     } else {
         //
         // MODULE: BedGraph coverage tracks
@@ -433,7 +432,7 @@ workflow CHIPSEQ {
         BIGWIG2BAM
             .out
             .bam
-            .unique{it[0]}
+            .unique{it[0].id}
             .join(SAMTOOLS_INDEX.out.bai, by: [0])
             .set { ch_genome_bam_bai }
     } else {
