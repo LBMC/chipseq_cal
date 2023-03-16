@@ -29,7 +29,6 @@ workflow SAMTOOLS_SPLIT {
             meta1, bam1, meta2, bam2 ->
                 meta1.control == meta2.id && meta1.strand == meta2.strand ? [ meta1,  bam1,  meta2, bam2 ] : null
         }
-        .view()
         .set{ dedup_bam }
 
     SAMTOOLS_SPLIT_F.out.versions
