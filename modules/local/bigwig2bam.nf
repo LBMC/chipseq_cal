@@ -10,7 +10,6 @@ process BIGWIG2BAM {
     input:
     tuple val(meta), path(bigwig)
     path fasta
-    /* tuple val(meta_cal), path(wce_bam) */
 
     output:
     tuple val(meta), path("*.bam"), emit: bam 
