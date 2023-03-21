@@ -5,7 +5,7 @@ process BAM_CALIB {
     tag "$meta_ref.id"
     label 'process_single'
 
-    container "lbmc/bamcalib:0.1.2"
+    container "lbmc/bamcalib:0.1.3"
 
     input:
     tuple val(meta_ref), path(ip_bam), val(meta_cal), path(wce_bam)
