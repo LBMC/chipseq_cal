@@ -21,7 +21,7 @@ process BAM_CALIB {
     """
 
     bamcalib \
-        $args \\
+        $args \
         -i ${ip_bam} \
         -w ${wce_bam} \
         --bigwig-ip ${ip_bam.simpleName}_ip.bigwig \
