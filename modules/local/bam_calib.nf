@@ -5,7 +5,7 @@ process BAM_CALIB {
     tag "$meta_ref.id"
     label 'process_single'
 
-    container "lbmc/bamcalib:0.1.1"
+    container "lbmc/bamcalib:0.1.5"
 
     input:
     tuple val(meta_ref), path(ip_bam), val(meta_cal), path(wce_bam)
@@ -13,12 +13,15 @@ process BAM_CALIB {
     output:
     tuple val(meta_ref), path("*_ip.bigwig"), emit: bigwig_ip
     tuple val(meta_cal), path("*_wce.bigwig"), emit: bigwig_wce
+    tuple val(meta_cal), path("*OR.bigwig"), emit: bigwig_OR, optional: true
     path "versions.yml"           , emit: versions
 
     script:
+    def args = task.ext.args ?: ''
     """
 
     bamcalib \
+        $args \
         -i ${ip_bam} \
         -w ${wce_bam} \
         --bigwig-ip ${ip_bam.simpleName}_ip.bigwig \

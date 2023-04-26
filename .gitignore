@@ -7,3 +7,8 @@ testing/
 testing*
 *.pyc
 results_*
+.Rproj.user
+.Rhistory
+chipseq.Rproj
+docs/presentation.html
+docs/presentation_files/
