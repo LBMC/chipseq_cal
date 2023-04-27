@@ -13,7 +13,7 @@ workflow SAMTOOLS_SPLIT {
         }
         .mix(
             SAMTOOLS_SPLIT_R.out.bam
-            .map { it -> 
+            .map { it ->
                 def meta = it[0]
                 meta.strand = "R"
                 [meta, it[1]]
@@ -25,7 +25,7 @@ workflow SAMTOOLS_SPLIT {
         .combine(
             split_bam
         )
-        .map { 
+        .map {
             meta1, bam1, meta2, bam2 ->
                 meta1.control == meta2.id && meta1.strand == meta2.strand ? [ meta1,  bam1,  meta2, bam2 ] : null
         }
@@ -40,7 +40,7 @@ workflow SAMTOOLS_SPLIT {
     versions
 }
 
-process SAMTOOLS_SPLIT_F {
+process SAMTOOLS_SPLIT_R {
     tag "$meta.id"
     label 'process_low'
 
@@ -97,7 +97,7 @@ process SAMTOOLS_SPLIT_F {
     """
 }
 
-process SAMTOOLS_SPLIT_R {
+process SAMTOOLS_SPLIT_F {
     tag "$meta.id"
     label 'process_low'
 
