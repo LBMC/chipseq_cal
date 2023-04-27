@@ -1,4 +1,34 @@
-process SAMTOOLS_SPLIT {
+workflow SAMTOOLS_SPLIT {
+    take:
+    bam
+
+    main:
+    SAMTOOLS_SPLIT_F(bam)
+    SAMTOOLS_SPLIT_R(bam)
+    SAMTOOLS_SPLIT_F.out.bam
+        .mix(SAMTOOLS_SPLIT_R.out.bam)
+        .set{ split_bam }
+
+    split_bam
+        .combine(
+            split_bam
+        )
+        .map { 
+            meta1, bam1, meta2, bam2 ->
+                meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
+        }
+        .set{ dedup_bam }
+
+    SAMTOOLS_SPLIT_F.out.versions
+        .mix(SAMTOOLS_SPLIT_R.out.versions)
+        .set{ versions }
+
+    emit:
+    bam = dedup_bam 
+    versions
+}
+
+process SAMTOOLS_SPLIT_F {
     tag "$meta.id"
     label 'process_low'
 
@@ -11,8 +41,7 @@ process SAMTOOLS_SPLIT {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(meta_F), path("*_F.bam"), emit: bam_F
-    tuple val(meta_R), path("*_R.bam"), emit: bam_R
+    tuple val(meta_F), path("*_F.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
@@ -22,12 +51,9 @@ process SAMTOOLS_SPLIT {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     meta_F = meta
-    meta_F.id = "${meta.id}_F"
-    meta_R = meta
-    meta_R.id = "${meta.id}_R"
-    if (meta.control != "") {
-        meta_F.control = "${meta.id}_F"
-        meta_R.control = "${meta.id}_R"
+    meta_F.id = "${meta_F.id}_F"
+    if (meta_F.control != "") {
+        meta_F.control = "${meta_F.id}_F"
     }
 
     """
@@ -58,6 +84,42 @@ process SAMTOOLS_SPLIT {
     samtools merge -f ${bam.simpleName}_R.bam ${bam.simpleName}_R1.bam ${bam.simpleName}_R2.bam
     samtools index ${bam.simpleName}_R.bam
 
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        samtools: \$(echo \$(samtools --version 2>&1) | sed 's/^.*samtools //; s/Using.*\$//')
+    END_VERSIONS
+    """
+}
+
+process SAMTOOLS_SPLIT_R {
+    tag "$meta.id"
+    label 'process_low'
+
+    conda "bioconda::samtools=1.16.1"
+    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
+        'https://depot.galaxyproject.org/singularity/samtools:1.16.1--h6899075_1' :
+        'quay.io/biocontainers/samtools:1.16.1--h6899075_1' }"
+
+    input:
+    tuple val(meta), path(bam)
+
+    output:
+    tuple val(meta_R), path("*_R.bam"), emit: bam
+    path "versions.yml"             , emit: versions
+
+    when:
+    task.ext.when == null || task.ext.when
+
+    script:
+    def args = task.ext.args ?: ''
+    def prefix = task.ext.prefix ?: "${meta.id}"
+    meta_R = meta
+    meta_R.id = "${meta_R.id}_R"
+    if (meta_R.control != "") {
+        meta_R.control = "${meta_R.id}_R"
+    }
+
+    """
     # Reverse strand
     #
     # 1. alignments of the second in pair if they map to the reverse strand

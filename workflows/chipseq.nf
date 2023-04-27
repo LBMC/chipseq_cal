@@ -67,8 +67,8 @@ ch_deseq2_clustering_header = file("$projectDir/assets/multiqc/deseq2_clustering
 */
 
 include { BEDTOOLS_GENOMECOV                  } from '../modules/local/bedtools_genomecov'
-include { BAM_CALIB                           } from '../modules/local/bam_calib.nf'
-include { BIGWIG2BAM                          } from '../modules/local/bigwig2bam.nf'
+include { BAM_CALIB                           } from '../modules/local/bam_calib'
+include { BIGWIG2BAM                          } from '../modules/local/bigwig2bam'
 include { FRIP_SCORE                          } from '../modules/local/frip_score'
 include { PLOT_MACS2_QC                       } from '../modules/local/plot_macs2_qc'
 include { PLOT_HOMER_ANNOTATEPEAKS            } from '../modules/local/plot_homer_annotatepeaks'
@@ -86,6 +86,8 @@ include { MULTIQC_CUSTOM_PEAKS                } from '../modules/local/multiqc_c
 include { INPUT_CHECK         } from '../subworkflows/local/input_check'
 include { PREPARE_GENOME      } from '../subworkflows/local/prepare_genome'
 include { FILTER_BAM_BAMTOOLS } from '../subworkflows/local/filter_bam_bamtools'
+include { FASTQC_TRIMGALORE   } from '../subworkflows/local/fastqc_fastp'
+include { SAMTOOLS_SPLIT      } from '../subworkflows/local/samtools_split'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -125,7 +127,6 @@ include { ALIGN_BOWTIE2          } from '../subworkflows/nf-core/align_bowtie2'
 include { ALIGN_CHROMAP          } from '../subworkflows/nf-core/align_chromap'
 include { ALIGN_STAR             } from '../subworkflows/nf-core/align_star'
 include { MARK_DUPLICATES_PICARD } from '../subworkflows/nf-core/mark_duplicates_picard'
-include { FASTQC_TRIMGALORE      } from '../subworkflows/nf-core/fastqc_trimgalore'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -359,38 +360,17 @@ workflow CHIPSEQ {
     )
 
     if (params.fasta_calibration) {
-<<<<<<< HEAD
         
         SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
-
-        ch_bam_combied = SAMTOOLS_SPLIT.out.bam_R
-            .mix(SAMTOOLS_SPLIT.out.bam_F)
-            .combine(
-                SAMTOOLS_SPLIT.out.bam_R.mix(SAMTOOLS_SPLIT.out.bam_F)
-            )
-            .map { 
-                meta1, bam1, meta2, bam2 ->
-                    meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
-            }
-||||||| merged common ancestors
-        
-        SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
-
-        ch_bam_combied = SAMTOOLS_SPLIT.out.bam_R.mix(SAMTOOLS_SPLIT.out.bam_F)
-        .combine(FILTER_BAM_BAMTOOLS.out.bam)
-        .map { 
-            meta1, bam1, meta2, bam2 ->
-                meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
-        }
-=======
-        ch_bam_combied = FILTER_BAM_BAMTOOLS.out.bam
-        .combine(FILTER_BAM_BAMTOOLS.out.bam)
-        .map { 
-            meta1, bam1, meta2, bam2 ->
-                meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
-        }
->>>>>>> master
-        BAM_CALIB(ch_bam_combied)     
+        SAMTOOLS_SPLIT.out.bam
+            .map{
+                    it -> {
+                            it[0].id += "_" + it[0].strand
+                            return it
+                        }
+                }
+            .set{ split_bam }
+        BAM_CALIB(split_bam)     
         ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
         ch_bigwig = BAM_CALIB.out.bigwig_ip
 
