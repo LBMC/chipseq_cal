@@ -53,7 +53,7 @@ process SAMTOOLS_SPLIT_R {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(meta), path("*_F.bam"), emit: bam
+    tuple val(meta), path("*_R.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
@@ -110,7 +110,7 @@ process SAMTOOLS_SPLIT_F {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(meta), path("*_R.bam"), emit: bam
+    tuple val(meta), path("*_F.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
