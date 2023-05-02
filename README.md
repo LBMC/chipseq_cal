@@ -40,12 +40,29 @@ To use this pipeline on the PSMN, run the following command in your `/scratch` d
 
 ```sh
 mkdir -p chipseq/data && cd chipseq
-git clone https://github.com/l-modolo/nf-core-configs configs
-git clone https://github.com/l-modolo/chipseq workflow
+git clone https://github.com/nf-core/configs.git configs
+git clone http://gitbio.ens-lyon.fr/LBMC/Bernard/chipseq.git workflow
 mv workflow/psmn.nextflow.config workflow/nextflow.config
+cd workflow
+git checkout accel_1splus
+cd ..
 ```
 
 Put yout data in the `data` folder.
+
+```sh
+rsync -auvP /Xnfs/.../* data/
+```
+
+Create a **data/sample.csv** file like the following:
+
+```
+sample,fastq_1,fastq_2,antibody,control
+WT_sample9_IP,data/VV9_R1.fastq.gz,data/VV9_R2.fastq.gz,condensine,WT_INPUT3
+WT_INPUT3,data/VV3_R1.fastq.gz,data/VV3_R2.fastq.gz,,,
+WT_sample10_IP,data/VV10_R1.fastq.gz,data/VV10_R2.fastq.gz,condensine,WT_INPUT4
+WT_INPUT4,data/VV4_R1.fastq.gz,data/VV4_R2.fastq.gz,,,
+```
 
 If your pipeline is new on the psmn, you can run the following script to download all the necessary containers
 
@@ -57,11 +74,12 @@ You can launch the pipeline with a command line the following:
 
 ```sh
 nextflow run workflow -profile psmn -resume \
-  --input data/resubsamp/sample.csv \
+  --input data/sample.csv \
   --fasta "data/GCA_000002945.2_TEL2RFL.fasta" \
   --fasta_calibration "data/Saccharomyces_cerevisiae.R64-1-1.dna_sm.toplevel.fa" \
   --gff "data/Schizosaccharomyces_pombe.ASM294v2.51.gff" \
   --outdir results_calib/ \
+  --keep_multi_map \
   --read_length 150 \
   --macs_gsize 12500000
 ```
