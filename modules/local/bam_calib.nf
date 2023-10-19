@@ -14,6 +14,7 @@ process BAM_CALIB {
     tuple val(meta_ref), path("*_ip.bigwig"), emit: bigwig_ip
     tuple val(meta_cal), path("*_wce.bigwig"), emit: bigwig_wce
     tuple val(meta_cal), path("*OR.bigwig"), emit: bigwig_OR, optional: true
+    tuple val(meta_cal), path("*.bamcalib.log"), emit: bamcalib_log, optional: true
     path "versions.yml"           , emit: versions
 
     script:
@@ -25,7 +26,8 @@ process BAM_CALIB {
         -i ${ip_bam} \
         -w ${wce_bam} \
         --bigwig-ip ${ip_bam.simpleName}_ip.bigwig \
-        --bigwig-wce ${wce_bam.simpleName}_wce.bigwig
+        --bigwig-wce ${wce_bam.simpleName}_wce.bigwig \
+        > ${ip_bam.simpleName}.bamcalib.log
 
 
     cat <<-END_VERSIONS > versions.yml
