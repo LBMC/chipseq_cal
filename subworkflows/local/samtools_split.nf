@@ -21,22 +21,12 @@ workflow SAMTOOLS_SPLIT {
         )
         .set{ split_bam }
 
-    split_bam
-        .combine(
-            split_bam
-        )
-        .map {
-            meta1, bam1, meta2, bam2 ->
-                meta1.control == meta2.id && meta1.strand == meta2.strand ? [ meta1,  bam1,  meta2, bam2 ] : null
-        }
-        .set{ dedup_bam }
-
     SAMTOOLS_SPLIT_F.out.versions
         .mix(SAMTOOLS_SPLIT_R.out.versions)
         .set{ versions }
 
     emit:
-    bam = dedup_bam
+    bam = split_bam
     versions
 }
 

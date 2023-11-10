@@ -328,12 +328,22 @@ workflow CHIPSEQ {
     }
 
     //
+    // split BAM according to strand
+    //
+    if (params.fastp_protocol == "accel_1splus") {
+        SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
+        filter_bam_bamtools = SAMTOOLS_SPLIT.out.bam
+    } else {
+        filter_bam_bamtools = FILTER_BAM_BAMTOOLS.out.bam
+    }
+
+    //
     // MODULE: Picard post alignment QC
     //
     ch_picardcollectmultiplemetrics_multiqc = Channel.empty()
     if (!params.skip_picard_metrics) {
         PICARD_COLLECTMULTIPLEMETRICS (
-            FILTER_BAM_BAMTOOLS.out.bam,
+            filter_bam_bamtools,
             PREPARE_GENOME.out.fasta,
             []
         )
@@ -345,7 +355,7 @@ workflow CHIPSEQ {
     // MODULE: Phantompeaktools strand cross-correlation and QC metrics
     //
     PHANTOMPEAKQUALTOOLS (
-        FILTER_BAM_BAMTOOLS.out.bam
+        filter_bam_bamtools
     )
     ch_versions = ch_versions.mix(PHANTOMPEAKQUALTOOLS.out.versions.first())
 
@@ -360,8 +370,14 @@ workflow CHIPSEQ {
     )
 
     if (params.fasta_calibration) {
-        SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
-        BAM_CALIB(SAMTOOLS_SPLIT.out.bam)
+        ch_bam_combied = filter_bam_bamtools
+        .combine(FILTER_BAM_BAMTOOLS.out.bam)
+        .map {
+            meta1, bam1, meta2, bam2 ->
+                meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
+        }
+
+        BAM_CALIB(ch_bam_combied)
         ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
         ch_bigwig = BAM_CALIB.out.bigwig_ip
 
@@ -375,7 +391,7 @@ workflow CHIPSEQ {
         // MODULE: BedGraph coverage tracks
         //
         BEDTOOLS_GENOMECOV (
-            FILTER_BAM_BAMTOOLS.out.bam.join(FILTER_BAM_BAMTOOLS.out.flagstat, by: [0])
+            filter_bam_bamtools.join(FILTER_BAM_BAMTOOLS.out.flagstat, by: [0])
         )
         ch_versions = ch_versions.mix(BEDTOOLS_GENOMECOV.out.versions.first())
 
