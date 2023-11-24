@@ -6,7 +6,19 @@ workflow SAMTOOLS_SPLIT {
     SAMTOOLS_SPLIT_F(bam)
     SAMTOOLS_SPLIT_R(bam)
     SAMTOOLS_SPLIT_F.out.bam
-        .mix(SAMTOOLS_SPLIT_R.out.bam)
+        .map { it ->
+            def meta = it[0].clone()
+            meta.strand = "F"
+            [meta, it[1]]
+        }
+        .mix(
+            SAMTOOLS_SPLIT_R.out.bam
+            .map { it ->
+                def meta = it[0].clone()
+                meta.strand = "R"
+                [meta, it[1]]
+            }
+        )
         .set{ split_bam }
 
     SAMTOOLS_SPLIT_F.out.versions
@@ -31,7 +43,7 @@ process SAMTOOLS_SPLIT_R {
     tuple val(meta), path(bam)
 
     output:
-    tuple val([id:meta.id, single_end:meta.signle_end, antibody:meta.antibody, control:meta.control, strand:"R"]), path("*_R.bam"), emit: bam
+    tuple val(meta), path("*_R.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
@@ -88,7 +100,7 @@ process SAMTOOLS_SPLIT_F {
     tuple val(meta), path(bam)
 
     output:
-    tuple val([id:meta.id, single_end:meta.signle_end, antibody:meta.antibody, control:meta.control, strand:"F"]), path("*_F.bam"), emit: bam
+    tuple val(meta), path("*_F.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
