@@ -6,19 +6,7 @@ workflow SAMTOOLS_SPLIT {
     SAMTOOLS_SPLIT_F(bam)
     SAMTOOLS_SPLIT_R(bam)
     SAMTOOLS_SPLIT_F.out.bam
-        .map { it ->
-            def meta = it[0]
-            meta.strand = "F"
-            [meta, it[1]]
-        }
-        .mix(
-            SAMTOOLS_SPLIT_R.out.bam
-            .map { it ->
-                def meta = it[0]
-                meta.strand = "R"
-                [meta, it[1]]
-            }
-        )
+        .mix(SAMTOOLS_SPLIT_R.out.bam)
         .set{ split_bam }
 
     SAMTOOLS_SPLIT_F.out.versions
@@ -43,7 +31,7 @@ process SAMTOOLS_SPLIT_R {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(meta), path("*_R.bam"), emit: bam
+    tuple val(new_meta), path("*_R.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
@@ -52,6 +40,8 @@ process SAMTOOLS_SPLIT_R {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def new_meta = meta
+    new_meta.strand = "R"
     """
     # code from https://josephcckuo.wordpress.com/2016/11/18/splitting-reads-in-a-bam-file-by-strands/
     # Forward strand.
@@ -100,7 +90,7 @@ process SAMTOOLS_SPLIT_F {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(meta), path("*_F.bam"), emit: bam
+    tuple val(new_meta), path("*_F.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
@@ -109,6 +99,8 @@ process SAMTOOLS_SPLIT_F {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def new_meta = meta
+    new_meta.strand = "R"
     """
     # Reverse strand
     #
