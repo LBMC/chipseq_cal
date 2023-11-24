@@ -40,7 +40,7 @@ process SAMTOOLS_SPLIT_R {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def new_meta = meta
+    def new_meta = meta.clone()
     new_meta.strand = "R"
     """
     # code from https://josephcckuo.wordpress.com/2016/11/18/splitting-reads-in-a-bam-file-by-strands/
@@ -99,7 +99,7 @@ process SAMTOOLS_SPLIT_F {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def new_meta = meta
+    def new_meta = meta.clone()
     new_meta.strand = "R"
     """
     # Reverse strand
