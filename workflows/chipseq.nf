@@ -332,16 +332,7 @@ workflow CHIPSEQ {
     //
     if (params.fastp_protocol == "accel_1splus") {
         SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
-        if (params.fasta_calibration) {
-            filter_bam_bamtools = SAMTOOLS_SPLIT.out.bam
-        } else {
-            filter_bam_bamtools = SAMTOOLS_SPLIT.out.bam
-            .map { it ->
-                def meta = it[0]
-                meta.id = meta.id + "_" + meta.strand
-                [meta, it[1]]
-            }
-        }
+        filter_bam_bamtools = SAMTOOLS_SPLIT.out.bam
     } else {
         filter_bam_bamtools = FILTER_BAM_BAMTOOLS.out.bam
     }
