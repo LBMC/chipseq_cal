@@ -6,18 +6,8 @@ workflow SAMTOOLS_SPLIT {
     SAMTOOLS_SPLIT_F(bam)
     SAMTOOLS_SPLIT_R(bam)
     SAMTOOLS_SPLIT_F.out.bam
-        .map { it ->
-            def meta = it[0].clone()
-            meta.strand = "F"
-            [meta, it[1]]
-        }
         .mix(
             SAMTOOLS_SPLIT_R.out.bam
-            .map { it ->
-                def meta = it[0].clone()
-                meta.strand = "R"
-                [meta, it[1]]
-            }
         )
         .set{ split_bam }
 
@@ -43,13 +33,14 @@ process SAMTOOLS_SPLIT_R {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(meta), path("*_R.bam"), emit: bam
+    tuple val(new_meta), path("*_R.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
+    new_meta = [id: "${meta.id}_R", single_end: meta.single_end, antibody:meta.antibody, control:meta.control, strand:"R"]
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
@@ -100,13 +91,14 @@ process SAMTOOLS_SPLIT_F {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(meta), path("*_F.bam"), emit: bam
+    tuple val(new_meta), path("*_F.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
+    new_meta = [id: "${meta.id}_F", single_end: meta.single_end, antibody:meta.antibody, control:meta.control, strand:"F"]
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
