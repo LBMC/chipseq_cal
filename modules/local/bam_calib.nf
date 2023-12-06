@@ -25,7 +25,8 @@ process BAM_CALIB {
         -i ${ip_bam} \
         -w ${wce_bam} \
         --bigwig-ip ${ip_bam.simpleName}_ip.bigwig \
-        --bigwig-wce ${wce_bam.simpleName}_wce.bigwig
+        --bigwig-wce ${wce_bam.simpleName}_wce.bigwig \
+        --intermediate-bigwig
 
 
     cat <<-END_VERSIONS > versions.yml
