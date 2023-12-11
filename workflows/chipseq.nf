@@ -379,12 +379,20 @@ workflow CHIPSEQ {
 
         BAM_CALIB(ch_bam_combied)
         ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
-        ch_bigwig = BAM_CALIB.out.bigwig_ip
+        if (parms.use_classical_OR) {
+            ch_bigwig = BAM_CALIB.out.bigwig_ip_OR
+            BIGWIG2BAM(
+                BAM_CALIB.out.bigwig_ip_OR.mix(BAM_CALIB.out.bigwig_wce_OR),
+                PREPARE_GENOME.out.fasta.collect()
+            )
+        } else {
+            ch_bigwig = BAM_CALIB.out.bigwig_ip
+            BIGWIG2BAM(
+                BAM_CALIB.out.bigwig_ip.mix(BAM_CALIB.out.bigwig_wce),
+                PREPARE_GENOME.out.fasta.collect()
+            )
+        }
 
-        BIGWIG2BAM(
-            BAM_CALIB.out.bigwig_ip.mix(BAM_CALIB.out.bigwig_wce),
-            PREPARE_GENOME.out.fasta.collect()
-        )
         SAMTOOLS_INDEX(BIGWIG2BAM.out.bam.unique{it[0].id})
     } else {
         //

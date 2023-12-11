@@ -13,11 +13,13 @@ process BAM_CALIB {
     output:
     tuple val(meta_ref), path("*_ip.bigwig"), emit: bigwig_ip
     tuple val(meta_cal), path("*_wce.bigwig"), emit: bigwig_wce
-    tuple val(meta_cal), path("*OR.bigwig"), emit: bigwig_OR, optional: true
+    tuple val(meta_cal), path("*_ip.OR.bigwig"), emit: bigwig_ip_OR, optional: true
+    tuple val(meta_cal), path("*_wce.OR.bigwig"), emit: bigwig_wce_OR, optional: true
     path "versions.yml"           , emit: versions
 
     script:
     def args = task.ext.args ?: ''
+    def classical_OR = params.classical_OR ? '--intermediate-bigwig' : ''
     """
 
     bamcalib \
@@ -26,8 +28,7 @@ process BAM_CALIB {
         -w ${wce_bam} \
         --bigwig-ip ${ip_bam.simpleName}_ip.bigwig \
         --bigwig-wce ${wce_bam.simpleName}_wce.bigwig \
-        --intermediate-bigwig
-
+        ${classical_OR}
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
