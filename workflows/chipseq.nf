@@ -379,7 +379,7 @@ workflow CHIPSEQ {
 
         BAM_CALIB(ch_bam_combied)
         ch_versions = ch_versions.mix(BAM_CALIB.out.versions.first())
-        if (parms.use_classical_OR) {
+        if (params.use_classical_OR) {
             ch_bigwig = BAM_CALIB.out.bigwig_ip_OR
             BIGWIG2BAM(
                 BAM_CALIB.out.bigwig_ip_OR.mix(BAM_CALIB.out.bigwig_wce_OR),
