@@ -13,7 +13,7 @@ process BAM_CALIB {
     output:
     tuple val(meta_ref), path("*_ip.bigwig"), emit: bigwig_ip
     tuple val(meta_cal), path("*_wce.bigwig"), emit: bigwig_wce
-    tuple val(meta_cal), path("*_ip.OR.bigwig"), emit: bigwig_ip_OR, optional: true
+    tuple val(meta_ref), path("*_ip.OR.bigwig"), emit: bigwig_ip_OR, optional: true
     tuple val(meta_cal), path("*_wce.OR.bigwig"), emit: bigwig_wce_OR, optional: true
     path "versions.yml"           , emit: versions
 
