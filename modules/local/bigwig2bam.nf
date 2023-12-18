@@ -5,7 +5,7 @@ process BIGWIG2BAM {
     tag "$bigwig.simpleName"
     label 'process_single'
 
-    container "lbmc/bigwig2bam:0.1.2"
+    container "lbmc/bigwig2bam:0.1.3"
 
     input:
     tuple val(meta), path(bigwig)
