@@ -40,9 +40,7 @@ To use this pipeline on the PSMN, run the following command in your `/scratch` d
 
 ```sh
 mkdir -p chipseq/data && cd chipseq
-git clone https://github.com/l-modolo/nf-core-configs configs
 git clone http://gitbio.ens-lyon.fr/LBMC/Bernard/chipseq.git workflow
-mv workflow/psmn.nextflow.config workflow/nextflow.config
 ```
 
 Put yout data in the `data` folder.
