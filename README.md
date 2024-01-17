@@ -44,9 +44,7 @@ To use this pipeline on the PSMN, run the following command in your `/scratch` d
 
 ```sh
 mkdir -p chipseq/data && cd chipseq
-git clone https://github.com/l-modolo/nf-core-configs configs
 git clone https://github.com/l-modolo/chipseq workflow
-mv workflow/psmn.nextflow.config workflow/nextflow.config
 ```
 
 Put yout data in the `data` folder.
@@ -69,6 +67,7 @@ nextflow run workflow -profile psmn -resume \
   --read_length 150 \
   --macs_gsize 12500000
 ```
+
 >>>>>>> master
 
 ## Introduction
