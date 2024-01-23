@@ -371,7 +371,7 @@ workflow CHIPSEQ {
 
     if (params.fasta_calibration) {
         ch_bam_combied = filter_bam_bamtools
-        .combine(FILTER_BAM_BAMTOOLS.out.bam)
+        .combine(filter_bam_bamtools.out.bam)
         .map {
             meta1, bam1, meta2, bam2 ->
                 meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
@@ -399,7 +399,7 @@ workflow CHIPSEQ {
         // MODULE: BedGraph coverage tracks
         //
         BEDTOOLS_GENOMECOV (
-            filter_bam_bamtools.join(FILTER_BAM_BAMTOOLS.out.flagstat, by: [0])
+            filter_bam_bamtools.join(filter_bam_bamtools.out.flagstat, by: [0])
         )
         ch_versions = ch_versions.mix(BEDTOOLS_GENOMECOV.out.versions.first())
 
@@ -453,10 +453,10 @@ workflow CHIPSEQ {
             .join(SAMTOOLS_INDEX.out.bai, by: [0])
             .set { ch_genome_bam_bai }
     } else {
-        FILTER_BAM_BAMTOOLS
+        filter_bam_bamtools
             .out
             .bam
-            .join(FILTER_BAM_BAMTOOLS.out.bai, by: [0])
+            .join(filter_bam_bamtools.out.bai, by: [0])
             .set { ch_genome_bam_bai }
 
     }
@@ -753,9 +753,9 @@ workflow CHIPSEQ {
             MARK_DUPLICATES_PICARD.out.idxstats.collect{it[1]}.ifEmpty([]),
             MARK_DUPLICATES_PICARD.out.metrics.collect{it[1]}.ifEmpty([]),
 
-            FILTER_BAM_BAMTOOLS.out.stats.collect{it[1]}.ifEmpty([]),
-            FILTER_BAM_BAMTOOLS.out.flagstat.collect{it[1]}.ifEmpty([]),
-            FILTER_BAM_BAMTOOLS.out.idxstats.collect{it[1]}.ifEmpty([]),
+            filter_bam_bamtools.out.stats.collect{it[1]}.ifEmpty([]),
+            filter_bam_bamtools.out.flagstat.collect{it[1]}.ifEmpty([]),
+            filter_bam_bamtools.out.idxstats.collect{it[1]}.ifEmpty([]),
             ch_picardcollectmultiplemetrics_multiqc.collect{it[1]}.ifEmpty([]),
 
             ch_preseq_multiqc.collect{it[1]}.ifEmpty([]),

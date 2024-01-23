@@ -1,3 +1,7 @@
+include { BAM_FILTER         } from '../../modules/local/bam_filter'
+include { BAM_REMOVE_ORPHANS } from '../../modules/local/bam_remove_orphans'
+include { BAM_SORT_SAMTOOLS  } from '../nf-core/bam_sort_samtools'
+
 workflow SAMTOOLS_SPLIT {
     take:
     bam
@@ -11,13 +15,19 @@ workflow SAMTOOLS_SPLIT {
         )
         .set{ split_bam }
 
+    BAM_SORT_SAMTOOLS(split_bam)
+
     SAMTOOLS_SPLIT_F.out.versions
         .mix(SAMTOOLS_SPLIT_R.out.versions)
-        .set{ versions }
+        .set{ ch_versions }
 
     emit:
-    bam = split_bam
-    versions
+    bam      = BAM_SORT_SAMTOOLS.out.bam      // channel: [ val(meta), [ bam ] ]
+    bai      = BAM_SORT_SAMTOOLS.out.bai      // channel: [ val(meta), [ bai ] ]
+    stats    = BAM_SORT_SAMTOOLS.out.stats    // channel: [ val(meta), [ stats ] ]
+    flagstat = BAM_SORT_SAMTOOLS.out.flagstat // channel: [ val(meta), [ flagstat ] ]
+    idxstats = BAM_SORT_SAMTOOLS.out.idxstats // channel: [ val(meta), [ idxstats ] ]
+    versions = ch_versions
 }
 
 process SAMTOOLS_SPLIT_R {
