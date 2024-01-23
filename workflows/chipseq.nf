@@ -335,13 +335,13 @@ workflow CHIPSEQ {
         filter_bam_bamtools_bam = SAMTOOLS_SPLIT.out.bam
         filter_bam_bamtools_bai = SAMTOOLS_SPLIT.out.bai      // channel: [ val(meta), [ bai ] ]
         filter_bam_bamtools_stats = SAMTOOLS_SPLIT.out.stats    // channel: [ val(meta), [ stats ] ]
-        filter_bam_bamtools_flagstats = SAMTOOLS_SPLIT.out.flagstat // channel: [ val(meta), [ flagstat ] ]
+        filter_bam_bamtools_flagstat = SAMTOOLS_SPLIT.out.flagstat // channel: [ val(meta), [ flagstat ] ]
         filter_bam_bamtools_idxstats = SAMTOOLS_SPLIT.out.idxstats // channel: [ val(meta), [ idxstats ] ]
     } else {
         filter_bam_bamtools_bam = FILTER_BAM_BAMTOOLS.out.bam
         filter_bam_bamtools_bai = FILTER_BAM_BAMTOOLS.out.bai      // channel: [ val(meta), [ bai ] ]
         filter_bam_bamtools_stats = FILTER_BAM_BAMTOOLS.out.stats    // channel: [ val(meta), [ stats ] ]
-        filter_bam_bamtools_flagstats = FILTER_BAM_BAMTOOLS.out.flagstat // channel: [ val(meta), [ flagstat ] ]
+        filter_bam_bamtools_flagstat = FILTER_BAM_BAMTOOLS.out.flagstat // channel: [ val(meta), [ flagstat ] ]
         filter_bam_bamtools_idxstats = FILTER_BAM_BAMTOOLS.out.idxstats // channel: [ val(meta), [ idxstats ] ]
     }
 
