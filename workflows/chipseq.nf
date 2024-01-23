@@ -332,9 +332,17 @@ workflow CHIPSEQ {
     //
     if (params.fastp_protocol == "accel_1splus") {
         SAMTOOLS_SPLIT(FILTER_BAM_BAMTOOLS.out.bam)
-        filter_bam_bamtools = SAMTOOLS_SPLIT.out
+        filter_bam_bamtools_bam = SAMTOOLS_SPLIT.out.bam
+        filter_bam_bamtools_bai = SAMTOOLS_SPLIT.out.bai      // channel: [ val(meta), [ bai ] ]
+        filter_bam_bamtools_stats = SAMTOOLS_SPLIT.out.stats    // channel: [ val(meta), [ stats ] ]
+        filter_bam_bamtools_flagstats = SAMTOOLS_SPLIT.out.flagstat // channel: [ val(meta), [ flagstat ] ]
+        filter_bam_bamtools_idxstats = SAMTOOLS_SPLIT.out.idxstats // channel: [ val(meta), [ idxstats ] ]
     } else {
-        filter_bam_bamtools = FILTER_BAM_BAMTOOLS.out
+        filter_bam_bamtools_bam = FILTER_BAM_BAMTOOLS.out.bam
+        filter_bam_bamtools_bai = FILTER_BAM_BAMTOOLS.out.bai      // channel: [ val(meta), [ bai ] ]
+        filter_bam_bamtools_stats = FILTER_BAM_BAMTOOLS.out.stats    // channel: [ val(meta), [ stats ] ]
+        filter_bam_bamtools_flagstats = FILTER_BAM_BAMTOOLS.out.flagstat // channel: [ val(meta), [ flagstat ] ]
+        filter_bam_bamtools_idxstats = FILTER_BAM_BAMTOOLS.out.idxstats // channel: [ val(meta), [ idxstats ] ]
     }
 
     //
@@ -343,7 +351,7 @@ workflow CHIPSEQ {
     ch_picardcollectmultiplemetrics_multiqc = Channel.empty()
     if (!params.skip_picard_metrics) {
         PICARD_COLLECTMULTIPLEMETRICS (
-            filter_bam_bamtools.out.bam,
+            filter_bam_bamtools_bam,
             PREPARE_GENOME.out.fasta,
             []
         )
@@ -355,7 +363,7 @@ workflow CHIPSEQ {
     // MODULE: Phantompeaktools strand cross-correlation and QC metrics
     //
     PHANTOMPEAKQUALTOOLS (
-        filter_bam_bamtools.out.bam
+        filter_bam_bamtools_bam
     )
     ch_versions = ch_versions.mix(PHANTOMPEAKQUALTOOLS.out.versions.first())
 
@@ -370,8 +378,8 @@ workflow CHIPSEQ {
     )
 
     if (params.fasta_calibration) {
-        ch_bam_combied = filter_bam_bamtools.out.bam
-        .combine(filter_bam_bamtools.out.bam)
+        ch_bam_combied = filter_bam_bamtools_bam
+        .combine(filter_bam_bamtools_bam)
         .map {
             meta1, bam1, meta2, bam2 ->
                 meta1.control == meta2.id ? [ meta1,  bam1,  meta2, bam2 ] : null
@@ -399,7 +407,7 @@ workflow CHIPSEQ {
         // MODULE: BedGraph coverage tracks
         //
         BEDTOOLS_GENOMECOV (
-            filter_bam_bamtools.out.bam.join(filter_bam_bamtools.out.flagstat, by: [0])
+            filter_bam_bamtools_bam.join(filter_bam_bamtools_flagstat, by: [0])
         )
         ch_versions = ch_versions.mix(BEDTOOLS_GENOMECOV.out.versions.first())
 
@@ -453,10 +461,8 @@ workflow CHIPSEQ {
             .join(SAMTOOLS_INDEX.out.bai, by: [0])
             .set { ch_genome_bam_bai }
     } else {
-        filter_bam_bamtools
-            .out
-            .bam
-            .join(filter_bam_bamtools.out.bai, by: [0])
+        filter_bam_bamtools_bam
+            .join(filter_bam_bamtools_bai, by: [0])
             .set { ch_genome_bam_bai }
 
     }
@@ -753,9 +759,9 @@ workflow CHIPSEQ {
             MARK_DUPLICATES_PICARD.out.idxstats.collect{it[1]}.ifEmpty([]),
             MARK_DUPLICATES_PICARD.out.metrics.collect{it[1]}.ifEmpty([]),
 
-            filter_bam_bamtools.out.stats.collect{it[1]}.ifEmpty([]),
-            filter_bam_bamtools.out.flagstat.collect{it[1]}.ifEmpty([]),
-            filter_bam_bamtools.out.idxstats.collect{it[1]}.ifEmpty([]),
+            filter_bam_bamtools_stats.collect{it[1]}.ifEmpty([]),
+            filter_bam_bamtools_flagstat.collect{it[1]}.ifEmpty([]),
+            filter_bam_bamtools_idxstats.collect{it[1]}.ifEmpty([]),
             ch_picardcollectmultiplemetrics_multiqc.collect{it[1]}.ifEmpty([]),
 
             ch_preseq_multiqc.collect{it[1]}.ifEmpty([]),
