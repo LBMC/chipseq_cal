@@ -48,7 +48,7 @@ process SAMTOOLS_SPLIT_R {
     task.ext.when == null || task.ext.when
 
     script:
-    new_meta = [id: "${meta.id}_R", single_end: meta.single_end, antibody:meta.antibody, control:"${meta.id}_R", strand:"R"]
+    new_meta = [id: "${meta.id}_R", single_end: meta.single_end, antibody:meta.antibody, control:"${meta.control}_R", strand:"R"]
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
@@ -106,7 +106,7 @@ process SAMTOOLS_SPLIT_F {
     task.ext.when == null || task.ext.when
 
     script:
-    new_meta = [id: "${meta.id}_F", single_end: meta.single_end, antibody:meta.antibody, control:"${meta.id}_F", strand:"F"]
+    new_meta = [id: "${meta.id}_F", single_end: meta.single_end, antibody:meta.antibody, control:"${meta.control}_F", strand:"F"]
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
