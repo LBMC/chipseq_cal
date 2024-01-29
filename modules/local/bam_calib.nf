@@ -3,7 +3,7 @@
  */
 process BAM_CALIB {
     tag "$meta_ref.id"
-    label 'process_single'
+    label 'process_high_memory'
 
     container "lbmc/bamcalib:0.1.5"
 
