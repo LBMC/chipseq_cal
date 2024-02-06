@@ -11,8 +11,19 @@ workflow SAMTOOLS_SPLIT {
         .mix(
             SAMTOOLS_SPLIT_R.out.bam
         )
-        .set{ split_bam }
+        .set{ split_bam_intermediate }
 
+
+    if (params.aligner == 'merge_calib') {
+        MERGE_CALIB(split_bam_intermediate.goupTuple().view())
+    } else {
+        split_bam = split_bam_intermediate.map{
+            it -> [
+                it[1]
+                it[2]
+            ]
+        }
+    }
     BAM_SORT_SAMTOOLS(split_bam)
 
     SAMTOOLS_SPLIT_F.out.versions
@@ -41,14 +52,14 @@ process SAMTOOLS_SPLIT_R {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(new_meta), path("*_R.bam"), emit: bam
+    tuple val(meta.id), val(new_meta), path("*_R.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    new_meta = [id: "${meta.id}_R", single_end: meta.single_end, antibody:meta.antibody, control:"${meta.control}_R", strand:"R"]
+    new_meta = [id: "${meta.id}_R", single_end: meta.single_end, antibody: meta.antibody, control:"${meta.control}_R", strand:"R"]
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
@@ -99,14 +110,14 @@ process SAMTOOLS_SPLIT_F {
     tuple val(meta), path(bam)
 
     output:
-    tuple val(new_meta), path("*_F.bam"), emit: bam
+    tuple val(meta.id), val(new_meta), path("*_F.bam"), emit: bam
     path "versions.yml"             , emit: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
-    new_meta = [id: "${meta.id}_F", single_end: meta.single_end, antibody:meta.antibody, control:"${meta.control}_F", strand:"F"]
+    new_meta = [id: "${meta.id}_F", single_end: meta.single_end, antibody: meta.antibody, control:"${meta.control}_F", strand:"F"]
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
@@ -144,3 +155,43 @@ process SAMTOOLS_SPLIT_F {
     END_VERSIONS
     """
 }
+
+MERGE_CALIB {
+    tag "$meta.id"
+    label 'process_low'
+
+    conda "bioconda::samtools=1.16.1"
+    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
+        'https://depot.galaxyproject.org/singularity/samtools:1.16.1--h6899075_1' :
+        'quay.io/biocontainers/samtools:1.16.1--h6899075_1' }"
+
+    input:
+    tuple val(meta), path(bam), val(meta_comp), path(bam_comp)
+
+    output:
+    tuple val(meta), path(bam), emit: bam
+    path "versions.yml"             , emit: versions
+
+    when:
+    task.ext.when == null || task.ext.when
+
+    script:
+    def args = task.ext.args ?: ''
+    def prefix = task.ext.prefix ?: "${meta.id}"
+    """
+    mv ${bam} raw_${bam}
+    samtools view -H ${bam_comp} \\
+        | grep "calib_" \\
+        | sed -E 's/.*(calib_[^\\s]*).*LN.*/\\1/g' \\
+        | xargs -I % samtools view -b ${bam_comp} % > %.bam
+
+    samtools merge -f ${bam} raw_${bam} calib_*.bam
+    samtools index ${bam}
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        samtools: \$(echo \$(samtools --version 2>&1) | sed 's/^.*samtools //; s/Using.*\$//')
+    END_VERSIONS
+    """
+}
+
