@@ -19,7 +19,7 @@ workflow SAMTOOLS_SPLIT {
     } else {
         split_bam = split_bam_intermediate.map{
             it -> [
-                it[1]
+                it[1],
                 it[2]
             ]
         }
