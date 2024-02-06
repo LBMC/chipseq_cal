@@ -156,7 +156,7 @@ process SAMTOOLS_SPLIT_F {
     """
 }
 
-MERGE_CALIB {
+process MERGE_CALIB {
     tag "$meta.id"
     label 'process_low'
 
