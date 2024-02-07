@@ -25,7 +25,6 @@ workflow SAMTOOLS_SPLIT {
                         it[2][1]
                     ]
                 }
-            .view()
         )
         MERGE_CALIB.out.bam.set{ split_bam }
     } else {
