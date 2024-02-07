@@ -15,7 +15,18 @@ workflow SAMTOOLS_SPLIT {
 
 
     if (params.merge_calib == true) {
-        MERGE_CALIB(split_bam_intermediate.groupTuple().view())
+        MERGE_CALIB(
+            split_bam_intermediate
+                .groupTuple()
+                map{
+                    it -> [
+                        it[0],
+                        it[1][0],
+                        it[1][1]
+                    ]
+                }
+            .view()
+        )
         MERGE_CALIB.out.bam.set{ split_bam }
     } else {
         split_bam = split_bam_intermediate.map{
@@ -167,7 +178,7 @@ process MERGE_CALIB {
         'quay.io/biocontainers/samtools:1.16.1--h6899075_1' }"
 
     input:
-    tuple val(meta), path(bam), val(meta_comp), path(bam_comp)
+    tuple val(meta), path(bam), path(bam_comp)
 
     output:
     tuple val(meta), path(bam), emit: bam
