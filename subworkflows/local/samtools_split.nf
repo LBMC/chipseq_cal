@@ -16,6 +16,7 @@ workflow SAMTOOLS_SPLIT {
 
     if (params.merge_calib == true) {
         MERGE_CALIB(split_bam_intermediate.groupTuple().view())
+        MERGE_CALIB.out.bam.set{ split_bam }
     } else {
         split_bam = split_bam_intermediate.map{
             it -> [
