@@ -195,8 +195,8 @@ process MERGE_CALIB {
     samtools index ${bam_comp}
     samtools view -H ${bam_comp} \\
         | grep "calib_" \\
-        | sed -E 's/.*(calib_[^\\s]*).*LN.*/\\1/g' \\
-        | xargs -I % samtools view -b ${bam_comp} % > %.bam
+        | sed -E 's/.*(calib_\\S+)\\s*LN.*/\\1/g' \\
+        | xargs -I % samtools view -b ${bam_comp} % -o %.bam
 
     samtools merge -f ${bam} raw_${bam} calib_*.bam
     samtools index ${bam}
