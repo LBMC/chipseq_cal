@@ -20,9 +20,9 @@ workflow SAMTOOLS_SPLIT {
                 .groupTuple()
                 map{
                     it -> [
-                        it[0],
                         it[1][0],
-                        it[1][1]
+                        it[2][0],
+                        it[2][1]
                     ]
                 }
             .view()
