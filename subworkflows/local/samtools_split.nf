@@ -192,6 +192,7 @@ process MERGE_CALIB {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     mv ${bam} raw_${bam}
+    samtools index ${bam_comp}
     samtools view -H ${bam_comp} \\
         | grep "calib_" \\
         | sed -E 's/.*(calib_[^\\s]*).*LN.*/\\1/g' \\
