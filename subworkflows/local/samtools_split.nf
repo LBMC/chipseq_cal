@@ -26,14 +26,16 @@ workflow SAMTOOLS_SPLIT {
                     ]
                 }
         )
-        MERGE_CALIB.out.bam.set{ split_bam }
+        MERGE_CALIB.out.bam
+            .set{ split_bam }
     } else {
-        split_bam = split_bam_intermediate.map{
+        split_bam_intermediate.map{
             it -> [
                 it[1],
                 it[2]
             ]
         }
+        .set{ split_bam }
     }
     BAM_SORT_SAMTOOLS(split_bam)
 
