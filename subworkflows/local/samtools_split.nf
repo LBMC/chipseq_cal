@@ -15,16 +15,17 @@ workflow SAMTOOLS_SPLIT {
 
 
     if (params.merge_calib == true) {
+        split_bam_intermediate
+            .groupTuple()
+            .multiMap{
+                it ->
+                a: [ it[1][0], it[2][0], it[2][1] ]
+                b: [ it[1][1], it[2][1], it[2][0] ]
+            }.set { split_bam_combination }
         MERGE_CALIB(
-            split_bam_intermediate
-                .groupTuple()
-                map{
-                    it -> [
-                        it[1][0],
-                        it[2][0],
-                        it[2][1]
-                    ]
-                }
+            split_bam_combination.a.mix(
+                split_bam_combination.b
+            )
         )
         MERGE_CALIB.out.bam
             .set{ split_bam }
@@ -193,6 +194,7 @@ process MERGE_CALIB {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     mv ${bam} raw_${bam}
+
     samtools index ${bam_comp}
     samtools view -H ${bam_comp} \\
         | grep "calib_" \\
